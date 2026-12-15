@@ -1,6 +1,4 @@
-# WeiboAnalysis｜最终整合版
 
-正式情绪识别与舆情系统使用 BERT R-Drop（seed 42）；TextCNN 为可运行的对照模型。保留最新 BERT 测试集 8,000 条预测、舆情 12,000 条预测、主题和时间线统计，以及 TextCNN 测试与误差分析。同步 2026-12-15 PR #2：删除独立互动分析模块，样本浏览仍保留互动量字段与排序。
 
 ## Windows 首次运行
 
@@ -33,11 +31,3 @@ py -3.11 -m venv .venv
 | report/figures/ | 数据及 TextCNN 图表 |
 
 统一推理接口：`model_train.model_infer_api.predict_texts(texts, model_name="bert")`；TextCNN 对照使用 `model_name="textcnn"`。
-
-## 数据与复现限制
-
-数据组未上传完整新版行级清洗数据；现有 BERT 预测表含正式分析所用正文和样本信息。重新训练或运行依赖完整训练、验证和原始数据的脚本，需要另行提供对应输入。TextCNN 最新 D 组仅上传实验汇总，没有对应模型权重和词汇表；现有可运行 TextCNN 权重及其预测与 D 组分开保存，不冒充 D 组模型。BERT 仓库当前推理配置 max_length=128，与已保存预测的 manifest 一致，本次不擅自更改。主题名称仍待人工复核。
-
-## 重建统计
-
-`python rebuild_timeline_bert.py` 检查原始预测 SHA-256，使用新版词表重建主题、预警、阶段、共现网络及对应图表，不改变 BERT 权重、正文、标签和预测。旧版模型与重复生成产物已从本分支文件树移除，原分支历史保留。
