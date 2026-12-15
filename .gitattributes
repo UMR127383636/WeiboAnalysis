@@ -1,0 +1,5 @@
+model_train/bert/save_model/bert_rdrop10_s42/model.safetensors filter=lfs diff=lfs merge=lfs -text
+# Preserve recorded prediction and result hashes across platforms.
+bert_rdrop10_s42_results/** -text
+data/dict/*.txt -text
+opinion_monitor/**/*.py text eol=lf

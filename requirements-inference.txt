@@ -1,0 +1,16 @@
+# Install PyTorch for the local CUDA/CPU environment first.
+transformers==4.41.2
+safetensors>=0.4.5
+pandas>=2.0
+numpy
+jieba
+matplotlib
+networkx
+streamlit
+plotly
+pyarrow==19.0.1
+scikit-learn
+Pillow
+scipy
+statsmodels
+ruptures

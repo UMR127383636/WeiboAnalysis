@@ -1,0 +1,15 @@
+2026-12-13 01:00:58 | INFO | 设备：cpu (8 threads)
+2026-12-13 01:00:59 | INFO | 训练集 (34038, 8) | 验证集 (3858, 8)
+2026-12-13 01:00:59 | INFO | 训练配置：{'text_col': 'tokens_filtered', 'max_len': 96, 'min_freq': 2, 'max_vocab': 50000, 'embed_dim': 128, 'filter_sizes': [2, 3, 4], 'num_filters': 100, 'dropout': 0.5, 'lr': 0.002, 'batch_size': 64, 'class_weight': False, 'label_smoothing': 0.1, 'weight_decay': 0.0001}
+2026-12-13 01:00:59 | INFO | 词表规模：31810（min_freq=2，最大 50000）
+2026-12-13 01:02:35 | INFO | epoch 01 | train_loss 1.3973 acc 0.5153 | val_loss 1.1211 acc 0.5972 macroF1 0.4663 | virus val macroF1 0.3848 | 93.0s
+2026-12-13 01:03:01 | INFO | epoch 02 | train_loss 1.1899 acc 0.6326 | val_loss 1.0023 acc 0.6519 macroF1 0.5578 | virus val macroF1 0.4708 | 25.9s
+2026-12-13 01:03:27 | INFO | epoch 03 | train_loss 1.0986 acc 0.6814 | val_loss 0.9484 acc 0.6638 macroF1 0.5685 | virus val macroF1 0.4767 | 25.7s
+2026-12-13 01:03:53 | INFO | epoch 04 | train_loss 1.0502 acc 0.7065 | val_loss 0.9061 acc 0.6846 macroF1 0.6038 | virus val macroF1 0.5347 | 25.6s
+2026-12-13 01:04:20 | INFO | epoch 05 | train_loss 1.0071 acc 0.7273 | val_loss 0.8810 acc 0.6949 macroF1 0.6179 | virus val macroF1 0.5256 | 27.5s
+2026-12-13 01:04:46 | INFO | epoch 06 | train_loss 0.9754 acc 0.7440 | val_loss 0.8855 acc 0.6980 macroF1 0.6346 | virus val macroF1 0.5399 | 25.7s
+2026-12-13 01:05:11 | INFO | epoch 07 | train_loss 0.9398 acc 0.7639 | val_loss 0.8701 acc 0.7024 macroF1 0.6382 | virus val macroF1 0.5619 | 25.5s
+2026-12-13 01:05:37 | INFO | epoch 08 | train_loss 0.9023 acc 0.7829 | val_loss 0.8732 acc 0.6952 macroF1 0.6275 | virus val macroF1 0.5400 | 25.7s
+2026-12-13 01:05:37 | INFO | 最佳权重已保存：model_train\baseline_v2\save_model\baseline_best.pth
+2026-12-13 01:05:37 | INFO | 训练指标已保存：model_train\baseline_v2\baseline_metrics.json
+2026-12-13 01:05:37 | INFO | 训练完成：最佳 epoch=7，验证集 Macro-F1=0.6382，疫情验证集 Macro-F1=0.5619

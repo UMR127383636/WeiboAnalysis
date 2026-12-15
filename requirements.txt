@@ -1,0 +1,17 @@
+# 数据预处理、预处理 Notebook 和 LTP 示例
+xlrd==2.0.2
+jieba==0.42.1
+pandas
+numpy
+matplotlib
+networkx
+jupyter
+ltp==4.2.14
+torch==2.6.0
+transformers==4.41.2
+streamlit
+plotly
+pyarrow
+scipy
+statsmodels
+ruptures

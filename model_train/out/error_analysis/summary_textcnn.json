@@ -1,0 +1,12 @@
+{
+  "model": "textcnn",
+  "n": 8000,
+  "errors": 2219,
+  "error_rate": 0.277375,
+  "accuracy": 0.7226250000000001,
+  "worst_class": "fear",
+  "worst_class_error_rate": 0.51,
+  "top_confusion": "sad->angry",
+  "ece": 0.06546678749999997,
+  "high_confidence_errors": 46
+}
