@@ -1,7 +1,12 @@
-"""Rebuild BERT-only topic/timeline statistics; never rerun model inference."""
+"""用已有 BERT 预测重建话题、时序统计和图表，保留正式预测表。
+
+看板按 _id 从 analysis_tokens.csv 加载分析分词。要单独更新正式预测表的
+tokens_filtered，请运行 preprocess/update_weibocov_tokens.py。
+"""
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -52,13 +57,20 @@ def main():
     tokenizer=jieba.Tokenizer()
     for name in DICTS[:2]: tokenizer.load_userdict(str(dict_dir/name))
     stop=set((dict_dir/DICTS[2]).read_text(encoding="utf-8-sig").split())
-    filtered=[" ".join(w for w in tokenizer.cut(text) if w.strip() and w not in stop) for text in pred.content]
+    # 只去掉整词笑声，保留“娃哈哈”等含其他字的词，不改原文和情绪预测。
+    laughter = re.compile(r"哈{2,}")
+    filtered = [
+        " ".join(w for w in tokenizer.cut(text) if w.strip() and w not in stop and not laughter.fullmatch(w))
+        for text in pred.content
+    ]
     token_df=pd.DataFrame({"_id":pred["_id"],"tokens_analysis":filtered})
     print("New analysis tokens generated. Predictions remain unchanged.",flush=True)
     with tempfile.TemporaryDirectory(prefix=".bert_latest_",dir=ROOT) as tmp:
         stage=Path(tmp); monitor=stage/"opinion_monitor"; topic=monitor/"topic"; timeline=monitor/"timeline"; figures=monitor/"figures"
         for folder in (topic,timeline,figures,stage/"data/dict"): folder.mkdir(parents=True,exist_ok=True)
         for name in DICTS: shutil.copy2(dict_dir/name,stage/"data/dict"/name)
+        # 下游脚本按旧接口读取 tokens_filtered。仅在临时表中填入分析分词，
+        # 让离线时序统计和看板使用同一批词，再由 clean_tokens 追加网络停用词。
         derived=pred.copy(); derived["tokens_filtered"]=filtered
         dest=stage/WEIBO; dest.parent.mkdir(parents=True,exist_ok=True); derived.to_csv(dest,index=False,encoding="utf-8-sig")
         token_df.to_csv(topic/"analysis_tokens.csv",index=False,encoding="utf-8-sig")

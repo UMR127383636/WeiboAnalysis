@@ -1,4 +1,4 @@
-
+# 微博舆情分析系统
 
 ## Windows 首次运行
 
@@ -13,7 +13,14 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run opinion_monitor/app.py --server.port 8502
 ```
 
-访问 http://localhost:8502。系统先校验结果清单；如提示统计未就绪，运行 `python rebuild_timeline_bert.py` 后重启。已保存的统计若通过校验则无需重新训练、推理或拟合 LDA。
+打开[本地看板](http://127.0.0.1:8502/)，在“舆情看板”中选择“共现网络”。已有结果通过校验即可展示，无需重新训练、推理或拟合 LDA。以后可从仓库根目录运行 `.\首次运行.ps1`。
+
+## 更新分词和看板
+
+- 只更新预测表中的 `tokens_filtered` 时，运行 `preprocess/update_weibocov_tokens.py`。
+- 看板按微博 ID 读取独立的分析分词。更改共用词表后，先更新预测表，再运行 `rebuild_timeline_bert.py` 并重启看板。仅修改网络补充停用词时可跳过预测表更新。
+
+完整命令、过滤范围和校验失败的处理方法见[舆情系统使用说明](docs/使用说明_舆情组.md)。
 
 ## 文件结构
 

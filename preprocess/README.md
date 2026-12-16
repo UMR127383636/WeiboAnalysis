@@ -1,6 +1,12 @@
 # 环境与复现
 
-从原始文件重跑前，先按[双包合并说明](../README.md)放好 data/source 和 data/raw，再从交接包根目录执行以下命令。已有的 CSV、统计图和 Notebook 输出可以直接查看。基础流水线在 Python 3.12 环境运行，依赖见根目录 requirements.txt。
+## 更新已有的 Weibo-COV 预测表
+
+在已安装看板依赖的环境中，从仓库根目录运行 `python preprocess/update_weibocov_tokens.py`。脚本读取已有预测表的 `content`，使用当前主题词表更新 `tokens_filtered`，无需原始数据或 `data/clean`。看板另读分析分词，更新共用词表后还需重建统计，见[舆情系统使用说明](../docs/使用说明_舆情组.md)。
+
+## 从原始文件重跑基础预处理
+
+重跑前先准备好本地的 `data/source` 和 `data/raw`，再从仓库根目录执行以下命令。已有的 CSV、统计图和 Notebook 输出可以直接查看。基础流水线在 Python 3.12 环境运行，依赖见根目录 requirements.txt。
 
 ```powershell
 python -m venv .venv

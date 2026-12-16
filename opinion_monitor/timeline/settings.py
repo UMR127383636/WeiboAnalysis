@@ -87,6 +87,3 @@ STAGE_NAMES = [
     "集中暴发与应急防控",
     "恢复过渡与常态化防控",
 ]
-
-# The final merged topic stopword table is the only filter.
-EXTRA_STOPWORDS = set()
