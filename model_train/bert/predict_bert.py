@@ -33,6 +33,7 @@ from model_train.common import (  # noqa: E402
     setup_console,
 )
 from model_train.bert.bert_infer import MODEL_DIR, EmotionPredictor  # noqa: E402
+from model_train.prediction_schema import attach_probabilities  # noqa: E402
 
 
 class BertPredictor:
@@ -103,6 +104,8 @@ def metrics_summary(frame: pd.DataFrame, mask=None) -> dict:
 def main() -> None:
     setup_console()
     args = parse_args()
+    if args.batch_size < 1 or (args.limit is not None and args.limit < 1):
+        raise ValueError("batch-size 和 limit 必须为正整数")
     device = get_device()
     model_dir = Path(args.model_dir or MODEL_DIR)
     model_name = model_dir.name
@@ -110,23 +113,15 @@ def main() -> None:
     model = predictor.model
     params = sum(parameter.numel() for parameter in model.parameters())
 
-    frame = pd.read_csv(args.csv, encoding="utf-8-sig")
+    frame = pd.read_csv(args.csv, encoding="utf-8-sig", dtype={"id": str, "_id": str}, keep_default_na=False)
     if args.limit:
         frame = frame.head(args.limit).copy()
     texts = frame["content"].fillna("").astype(str).tolist()
+    if not texts or any(not text.strip() for text in texts):
+        raise ValueError("输入 CSV 没有数据或包含空正文")
 
     probabilities, infer_seconds = forward_probabilities(predictor, texts, args.batch_size)
-    pred_labels = [LABELS[index] for index in probabilities.argmax(axis=1)]
-
-    output = pd.DataFrame({"text": texts})
-    if "domain" in frame.columns:
-        output["domain"] = frame["domain"].values
-    if "label" in frame.columns:
-        output["true_label"] = frame["label"].values
-    output["pred_label"] = pred_labels
-    output["confidence"] = probabilities.max(axis=1).round(4)
-    for index, label in enumerate(LABELS):
-        output[f"prob_{label}"] = probabilities[:, index].round(4)
+    output = attach_probabilities(frame, probabilities, text_col="content")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     output.to_csv(args.out, index=False, encoding="utf-8-sig")

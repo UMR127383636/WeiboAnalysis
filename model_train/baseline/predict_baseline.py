@@ -33,6 +33,7 @@ from model_train.common import (  # noqa: E402
     load_stopwords,
     setup_console,
 )
+from model_train.prediction_schema import attach_probabilities  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -80,21 +81,18 @@ def predict_token_lists(model, token_lists, vocab: Vocab, max_len: int, batch_si
 def token_lists_from_frame(df: pd.DataFrame, text_col: str, stopwords: set[str]) -> list[list[str]]:
     if text_col in df.columns:
         return [str(text).split() for text in df[text_col].fillna("")]
-    # 新数据模型只认 tokens_textcnn_d；旧表没有该列时不要误用旧语义的 tokens_filtered，
-    # 直接按同一份 D 停用词表从正文重新分词。
-    if text_col == "tokens_textcnn_d":
-        source_col = "content" if "content" in df.columns else "content_raw"
-        return [jieba_tokenize(text, stopwords) for text in df[source_col].fillna("")]
-    for fallback in ("tokens_filtered", "tokens"):
-        if fallback in df.columns:
-            return [str(text).split() for text in df[fallback].fillna("")]
-    source_col = "content" if "content" in df.columns else "content_raw"
-    return [jieba_tokenize(text, stopwords) for text in df[source_col].fillna("")]
+    # 不将其他版本的分词列直接交给当前检查点。仅从正文按配套词表重新分词。
+    source_col = next((name for name in ("content", "content_raw", "text") if name in df), None)
+    if source_col is None:
+        raise ValueError(f"缺少 {text_col} 或原始正文列")
+    return [jieba_tokenize(text, stopwords if text_col != "tokens" else None) for text in df[source_col].fillna("")]
 
 
 def main() -> None:
     setup_console()
     args = parse_args()
+    if args.batch_size < 1 or (args.limit is not None and args.limit < 1):
+        raise ValueError("batch-size 和 limit 必须为正整数")
     device = get_device()
     model, vocab, config = load_model(args.checkpoint, device)
     max_len = int(config.get("max_len", MAX_LEN))
@@ -116,26 +114,18 @@ def main() -> None:
         ))
         return
 
-    df = pd.read_csv(args.csv, encoding="utf-8-sig")
+    df = pd.read_csv(args.csv, encoding="utf-8-sig", dtype={"id": str, "_id": str}, keep_default_na=False)
     if args.limit:
         df = df.head(args.limit).copy()
+    if df.empty:
+        raise ValueError("输入 CSV 没有数据")
     token_lists = token_lists_from_frame(df, config["text_col"], stopwords)
 
     started = time.perf_counter()
     probs = predict_token_lists(model, token_lists, vocab, max_len, args.batch_size, device)
     infer_seconds = time.perf_counter() - started
-    pred_ids = probs.argmax(axis=1)
-
-    text_col = "content" if "content" in df.columns else "content_raw"
-    output = pd.DataFrame({"text": df[text_col].fillna("").astype(str)})
-    if "domain" in df.columns:
-        output["domain"] = df["domain"].values
-    if "label" in df.columns:
-        output["true_label"] = df["label"].values
-    output["pred_label"] = [ID2LABEL[i] for i in pred_ids]
-    output["confidence"] = probs.max(axis=1).round(4)
-    for index, label in enumerate(LABELS):
-        output[f"prob_{label}"] = probs[:, index].round(4)
+    text_col = next((name for name in ("content", "content_raw", "text") if name in df), config["text_col"])
+    output = attach_probabilities(df, probs, text_col=text_col)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     output.to_csv(args.out, index=False, encoding="utf-8-sig")

@@ -102,20 +102,27 @@ def main():
         parser.error('--input 与 --output 必须同时指定')
     if args.input:
         import pandas as pd
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from model_train.prediction_schema import PREDICTION_COLUMNS, attach_predictions
         if args.output.exists():
             parser.error(f'输出文件已存在: {args.output}')
         df = pd.read_csv(args.input, dtype=str, keep_default_na=False, nrows=args.limit)
         if args.text_column not in df:
             parser.error(f'缺少文本列: {args.text_column}；现有列: {list(df.columns)}')
+        if args.text_column.startswith('tokens'):
+            parser.error('BERT 需要正文，而不是已分词的 tokens 列')
         if df.empty:
             parser.error('输入 CSV 没有数据')
-        fields = ['pred_label', 'score'] + [f'p_{label}' for label in LABELS]
-        if set(fields) & set(df.columns):
+        if set(PREDICTION_COLUMNS) & set(df.columns):
             parser.error('输入 CSV 已包含预测字段，请使用未预测的清洗数据')
         rows = predict_batch(df[args.text_column].tolist(), args.batch_size,
                              model_dir=args.model_dir, device=args.device)
-        for field in fields:
-            df[field] = [r[field] for r in rows]
+        df = attach_predictions(df, [
+            {"label": row["pred_label"], "confidence": row["score"],
+             "probabilities": {label: row[f"p_{label}"] for label in LABELS}}
+            for row in rows
+        ], text_col=args.text_column)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(args.output, index=False, encoding='utf-8-sig')
         print(f'预测完成: {len(df)} 条，输出: {args.output}')

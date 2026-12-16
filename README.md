@@ -61,3 +61,20 @@ python -m model_train.sensitivity_analysis .
 ```
 
 批量已有分词推理时将 `text_col` 指定为 `tokens_textcnn_d`；自由文本保持默认 `content`，接口自动分词。
+
+## 数据与批量推理接口
+
+`data/clean/weibocov_current.csv` 是未附带模型预测的 12,000 条输入数据（保留全部非预测字段）。正式 BERT 与 TextCNN 的预测文件分别在 `bert_rdrop10_s42_results/model_train/out/` 和 `model_train/results_textcnn_d/`；看板仍读取正式 BERT 文件。
+
+```python
+import pandas as pd
+from model_train.model_infer_api import batch_predict_dataframe
+
+df = pd.read_csv("data/clean/weibocov_current.csv", dtype={"_id": str}, keep_default_na=False)
+bert = batch_predict_dataframe(df, text_col="content", model_name="bert")
+textcnn = batch_predict_dataframe(df, text_col="tokens_textcnn_d", model_name="textcnn")
+```
+
+批量推理保留 `_id` / `id`、正文和原始元数据，生成 `pred_label`、`confidence`、六类 `prob_*`。为兼容舆情分析脚本，同时同步 `score` 与 `p_*`，两套字段数值完全一致；再次推理会同时覆盖两套预测字段。BERT 拒绝使用预分词列，新 TextCNN 只接受与 D 检查点对应的预分词列。新生成结果与已发布的正式结果分开保存，不覆盖模型权重或正式预测表。
+
+不安装模型运行依赖即可检查批量字段契约：`python -m unittest discover -s tests`（需要 pandas、numpy）。实际推理仍需按首次运行说明安装依赖并取得 LFS 权重。

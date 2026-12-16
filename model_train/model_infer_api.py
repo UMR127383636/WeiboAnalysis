@@ -33,6 +33,7 @@ from model_train.common import (  # noqa: E402
     load_stopwords,
     setup_console,
 )
+from model_train.prediction_schema import predict_dataframe  # noqa: E402
 
 TEXTCNN_D_CHECKPOINT = PROJECT_ROOT / "model_train" / "baseline_textcnn_d" / "s42" / "save_model" / "baseline_best.pth"
 TEXTCNN_BASELINE_CHECKPOINT = PROJECT_ROOT / "model_train" / "legacy_textcnn" / "baseline" / "save_model" / "baseline_best.pth"
@@ -125,25 +126,23 @@ def batch_predict_dataframe(
     model_name: str = "bert",
     batch_size: int = 64,
 ) -> pd.DataFrame:
+    """Preserve IDs/metadata and synchronize confidence/score and prob_*/p_* aliases."""
+    if text_col not in df:
+        raise ValueError(f"缺少模型输入列：{text_col}")
+    if not isinstance(batch_size, int) or batch_size < 1:
+        raise ValueError("batch_size 必须为正整数")
     predictor = get_predictor(model_name)
-    if model_name in ("textcnn", "textcnn_d", "textcnn_baseline", "textcnn_old") and text_col.startswith("tokens"):
-        token_lists = [str(text).split() for text in df[text_col].fillna("")]
-        results = predictor.predict_tokens(token_lists, batch_size)
-    else:
-        results = predict_texts(df[text_col].fillna("").astype(str).tolist(), model_name, batch_size)
-    output = df.copy()
-    output["pred_label"] = [result["label"] for result in results]
-    output["confidence"] = [result["confidence"] for result in results]
-    for label in LABELS:
-        output[f"prob_{label}"] = [result["probabilities"][label] for result in results]
-    return output
+    token_col = predictor.config["text_col"] if model_name in (
+        "textcnn", "textcnn_d", "textcnn_baseline", "textcnn_old"
+    ) else None
+    return predict_dataframe(df, predictor, text_col, batch_size, pretokenized_column=token_col)
 
 
 def main() -> None:
     setup_console()
     parser = argparse.ArgumentParser(description="统一推理接口演示")
     parser.add_argument("--text", nargs="+", required=True, help="一条或多条待预测文本")
-    parser.add_argument("--model", default="bert", choices=["bert", "textcnn", "textcnn_baseline"])
+    parser.add_argument("--model", default="bert", choices=["bert", "textcnn", "textcnn_d", "textcnn_baseline", "textcnn_old"])
     args = parser.parse_args()
     for result in predict_texts(args.text, model_name=args.model):
         print(json.dumps(result, ensure_ascii=False))

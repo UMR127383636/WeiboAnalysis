@@ -73,8 +73,10 @@
 | `clean/smp_train.csv` | 34,038 条训练数据 |
 | `clean/smp_val.csv` | 3,858 条验证数据 |
 | `clean/smp_test.csv` | 8,000 条测试数据 |
-| `clean/weibocov_current.csv` | 12,000 条微博，含各模型输入所需分词列和已有情绪字段 |
+| `clean/weibocov_current.csv` | 12,000 条微博，16 个输入及分析字段，不含模型预测标签或概率 |
 | `stats/全语料词频.csv`、`stats/关键词排名.csv` | 最新过滤包附带的词频及关键词统计 |
 | `dict/stopwords_textcnn_d.txt` | 新 TextCNN D 版使用的独立停用词表 |
 
 新增 `tokens_textcnn_d` 列专供新 TextCNN；保留 `content`、`tokens`、`tokens_filtered` 等原有列。BERT 仍读取 `content`，正式舆情分析仍以 `bert_rdrop10_s42_results/` 的正式预测为准。上文中的其他原始及中间文件路径仍属于历史预处理流程；未在最新过滤包交付的文件不随本次更新添加。
+
+Weibo-COV 清洗表已移除原交付包中的 `pred_label`、`score` 和六个 `p_*` 预测字段；其余 16 列及全部 12,000 条记录完全保留。该表没有人工情绪标签，仅作为模型输入及分词/主题元数据来源。正式 BERT 预测：`../bert_rdrop10_s42_results/model_train/out/weibocov_pred.csv`；TextCNN D s42 预测：`../model_train/results_textcnn_d/weibocov_pred_textcnn_d_s42.csv`。两个预测文件独立保存，不因清洗表精简而改变。
