@@ -1,0 +1,7 @@
+﻿pred_label_bert,angry,fear,happy,neutral,sad,surprise
+angry,456,23,153,203,17,6
+fear,25,63,42,32,13,4
+happy,204,24,3661,742,69,28
+neutral,405,78,862,4191,43,48
+sad,94,16,115,60,108,15
+surprise,29,8,39,91,3,30
