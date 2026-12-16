@@ -5,5 +5,12 @@ __pycache__/
 *.tmp
 data/source/
 data/raw/
-data/clean/
+data/clean/*
+!data/clean/smp_train.csv
+!data/clean/smp_val.csv
+!data/clean/smp_test.csv
+!data/clean/weibocov_current.csv
 data/stats/smp_removed.csv
+
+model_train/baseline_textcnn_d_retrain/
+model_train/results_textcnn_d_retrain/

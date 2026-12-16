@@ -15,3 +15,5 @@ pyarrow
 scipy
 statsmodels
 ruptures
+
+python-docx

@@ -62,3 +62,19 @@
 [原始核验](stats/raw_data_audit.md)与[移除记录](stats/smp_removed.csv)可追溯重复、冲突和跨划分重合；[清洗总报告](stats/data_stat_result.md)给出计数及分母。EWECT 保留官方测试频次，时间样本按微博 ID 去重。
 
 [抽样分布表](stats/weibocov_sampling.csv)比较原始月表和已有样本。按月分配名额有助于观察低发文月份，但样本的月发文数受配额影响。[日表](stats/weibocov_daily_counts.csv)覆盖 397 个日历日，其中 13 天无样本。缺样日的样本数为零，情绪占比应留空。
+
+
+## 2026-12-16 最新过滤版
+
+本次新增实际交付文件：
+
+| 路径 | 内容 |
+|---|---|
+| `clean/smp_train.csv` | 34,038 条训练数据 |
+| `clean/smp_val.csv` | 3,858 条验证数据 |
+| `clean/smp_test.csv` | 8,000 条测试数据 |
+| `clean/weibocov_current.csv` | 12,000 条微博，含各模型输入所需分词列和已有情绪字段 |
+| `stats/全语料词频.csv`、`stats/关键词排名.csv` | 最新过滤包附带的词频及关键词统计 |
+| `dict/stopwords_textcnn_d.txt` | 新 TextCNN D 版使用的独立停用词表 |
+
+新增 `tokens_textcnn_d` 列专供新 TextCNN；保留 `content`、`tokens`、`tokens_filtered` 等原有列。BERT 仍读取 `content`，正式舆情分析仍以 `bert_rdrop10_s42_results/` 的正式预测为准。上文中的其他原始及中间文件路径仍属于历史预处理流程；未在最新过滤包交付的文件不随本次更新添加。

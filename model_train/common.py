@@ -62,8 +62,9 @@ def load_split(name: str, data_dir: Path | str = DATA_DIR) -> pd.DataFrame:
     return pd.read_csv(path, encoding="utf-8-sig")
 
 
-def load_stopwords() -> set[str]:
-    path = DICT_DIR / "stopwords.txt"
+def load_stopwords(text_col: str = "tokens_filtered") -> set[str]:
+    filename = "stopwords_textcnn_d.txt" if text_col == "tokens_textcnn_d" else "stopwords.txt"
+    path = DICT_DIR / filename
     if not path.exists():
         return set()
     return {line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}

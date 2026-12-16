@@ -1,0 +1,7 @@
+﻿true_label,both_correct,bert_only_correct,textcnn_only_correct,both_wrong
+angry,1223,305,160,283
+fear,202,52,29,117
+happy,1963,314,64,217
+neutral,984,152,107,267
+sad,452,342,60,265
+surprise,120,145,24,153

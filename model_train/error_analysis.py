@@ -2,7 +2,7 @@
 
 用法（项目根目录）：
     python model_train/error_analysis.py
-    python model_train/error_analysis.py --pred bert_rdrop10_s42_results/model_train/out/member_results/pred_bert_rdrop10_s42_test.csv --name bert
+    python model_train/error_analysis.py --pred model_train/out/member_results/pred_R05_test.csv --name roberta_R05
 """
 from __future__ import annotations
 
@@ -35,13 +35,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--test", type=Path, default=PROJECT_ROOT / "data" / "clean" / "smp_test.csv")
     parser.add_argument("--name", type=str, default=None, help="模型名，用于输出文件命名")
     parser.add_argument("--out-dir", type=Path, default=None)
-    parser.add_argument("--fig-dir", type=Path, default=PROJECT_ROOT / "report" / "figures")
+    parser.add_argument("--fig-dir", type=Path, default=None)
     return parser.parse_args()
 
 
 def resolve_defaults(args: argparse.Namespace) -> None:
     if args.pred is None:
         for candidate in (
+            PROJECT_ROOT / "model_train" / "results_textcnn_d" / "pred_textcnn_d_s42_test.csv",
             PROJECT_ROOT / "model_train" / "results" / "pred_textcnn_test.csv",
             PROJECT_ROOT / "model_train" / "out" / "member_results" / "pred_textcnn_test.csv",
         ):
@@ -56,6 +57,9 @@ def resolve_defaults(args: argparse.Namespace) -> None:
     if args.out_dir is None:
         parent = args.pred.parent
         args.out_dir = parent.parent / "error_analysis" if parent.name == "member_results" else parent / "error_analysis"
+    if args.fig_dir is None:
+        args.fig_dir = (PROJECT_ROOT / "model_train" / "results_textcnn_d" / "figures"
+                        if args.pred.parent.name == "results_textcnn_d" else PROJECT_ROOT / "report" / "figures")
 
 
 def load_frames(pred_path: Path, test_path: Path):
@@ -64,15 +68,17 @@ def load_frames(pred_path: Path, test_path: Path):
     if len(pred) != len(test):
         raise SystemExit(f"预测行数 {len(pred)} 与测试集 {len(test)} 不一致")
 
+    meta_cols = [c for c in ("id", "domain", "label", "tokens_textcnn_d", "tokens_filtered", "tokens", "content") if c in test.columns]
     if "id" in pred.columns and "id" in test.columns:
-        meta = test[["id", "domain", "label", "tokens_filtered", "tokens", "content"]]
-        frame = pred.merge(meta, on="id", how="left", suffixes=("", "_test"))
+        meta = test[meta_cols]
+        keys = ["id", "domain"] if "domain" in pred.columns and "domain" in meta.columns else ["id"]
+        frame = pred.merge(meta, on=keys, how="left", suffixes=("", "_test"))
         if frame["label"].isna().any():
             raise SystemExit("按 id 合并测试集失败")
         frame["true_label"] = frame.get("true_label", frame["label"])
     else:
         frame = pred.copy()
-        for column in ("domain", "tokens_filtered", "tokens", "content"):
+        for column in ("domain", "tokens_textcnn_d", "tokens_filtered", "tokens", "content"):
             if column in test.columns:
                 frame[column] = test[column].values
         if "true_label" not in frame.columns and "label" in test.columns:
@@ -82,7 +88,7 @@ def load_frames(pred_path: Path, test_path: Path):
         raise SystemExit("预测文件缺少 true_label，无法做误差分析")
     frame["text"] = frame["text"].astype(str) if "text" in frame.columns else frame["content"].astype(str)
     frame["domain"] = frame.get("domain", pd.Series(["all"] * len(frame)))
-    tokens_col = "tokens_filtered" if "tokens_filtered" in frame.columns else "tokens"
+    tokens_col = next((c for c in ("tokens_textcnn_d", "tokens_filtered", "tokens") if c in frame.columns), "")
     frame["n_tokens"] = (
         frame[tokens_col].fillna("").astype(str).str.split().str.len()
         if tokens_col in frame.columns
@@ -106,7 +112,12 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     args.fig_dir.mkdir(parents=True, exist_ok=True)
 
-    display_name = {"textcnn": "TextCNN", "bert": "BERT"}.get(args.name.lower(), args.name)
+    display_name = {
+        "textcnn": "TextCNN",
+        "textcnn_d_s42": "TextCNN",
+        "roberta_r05": "RoBERTa R05",
+        "bert": "BERT",
+    }.get(args.name.lower(), args.name)
     frame = load_frames(args.pred, args.test)
     frame["is_error"] = frame["true_label"] != frame["pred_label"]
     n = len(frame)
@@ -211,7 +222,7 @@ def main() -> None:
     axis.set_yticks(range(len(LABELS)), LABELS)
     axis.set_xlabel("预测标签")
     axis.set_ylabel("真实标签")
-    axis.set_title(f"{display_name} 归一化混淆矩阵（行=真实）")
+    axis.set_title(f"{display_name}归一化混淆矩阵（行=真实）")
     for i in range(len(LABELS)):
         for j in range(len(LABELS)):
             axis.text(j, i, f"{normalized[i, j]:.2f}", ha="center", va="center",
@@ -224,7 +235,7 @@ def main() -> None:
     fig, axis = plt.subplots(figsize=(8, 5))
     axis.barh([f"{row.true_label}→{row.pred_label}" for row in top_pairs.itertuples()], top_pairs["count"], color="#4C78A8")
     axis.set_xlabel("误判条数")
-    axis.set_title(f"{display_name} Top 10 混淆对")
+    axis.set_title(f"{display_name} Top 10混淆对")
     for index, value in enumerate(top_pairs["count"]):
         axis.text(value + max(top_pairs["count"]) * 0.01, index, str(int(value)), va="center", fontsize=8)
     axis.grid(axis="x", alpha=0.3)
@@ -237,7 +248,7 @@ def main() -> None:
     axis.set_ylim(0, 1)
     axis.set_xlabel("文本长度（词）")
     axis.set_ylabel("错误率")
-    axis.set_title(f"{display_name} 错误率随文本长度变化")
+    axis.set_title(f"{display_name}错误率随文本长度变化")
     for index, row in length_frame.iterrows():
         if row["n"]:
             axis.text(index, row["error_rate"] + 0.02, f"{row['error_rate']:.2f}\n(n={int(row['n'])})", ha="center", fontsize=8)
@@ -251,7 +262,7 @@ def main() -> None:
     axis.hist(error_conf, bins=np.linspace(0, 1, 21), alpha=0.6, label="预测错误", color="#E45756")
     axis.set_xlabel("置信度")
     axis.set_ylabel("样本数")
-    axis.set_title(f"{display_name} 正确/错误样本的置信度分布")
+    axis.set_title(f"{display_name}正确/错误样本的置信度分布")
     axis.legend()
     fig.tight_layout()
     fig.savefig(args.fig_dir / f"error_analysis_{args.name}_confidence.png", dpi=150)
@@ -264,7 +275,7 @@ def main() -> None:
     axis.set_ylabel("实际准确率")
     axis.set_xlim(0, 1)
     axis.set_ylim(0, 1)
-    axis.set_title(f"{display_name} 可靠性图 (ECE={ece:.3f})")
+    axis.set_title(f"{display_name}可靠性图(ECE={ece:.3f})")
     axis.legend()
     axis.grid(alpha=0.3)
     fig.tight_layout()

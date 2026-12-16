@@ -1,5 +1,5 @@
 {
-  "text_col": "tokens_filtered",
+  "text_col": "tokens_textcnn_d",
   "max_len": 96,
   "min_freq": 2,
   "max_vocab": 50000,
