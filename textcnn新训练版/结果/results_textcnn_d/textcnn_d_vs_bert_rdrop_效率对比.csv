@@ -1,3 +1,0 @@
-﻿model,params,train_time_sec,infer_ms_per_sample,throughput_per_sec,test_accuracy,test_macro_f1,usual_macro_f1,virus_macro_f1,device
-textcnn_d_s42,4031034,403.2,0.1721,5812.26,0.6735,0.6030344823134152,0.6045542849661267,0.5616192967795565,cpu (8 threads)
-bert_rdrop10_s42,102272262,,45.8829,21.79,0.78175,0.7284228101828729,0.7473576432737254,0.645381751883627,cpu (repo manifest)

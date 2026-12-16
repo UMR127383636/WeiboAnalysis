@@ -1,9 +1,0 @@
-﻿week_start,n_posts,neg_ratio_bert,neg_ratio_textcnn,neg_ratio_diff,dominant_bert,dominant_textcnn,same_dominant,label_agreement
-2020-03-29,357,0.1092,0.2325,0.1232,happy,happy,True,0.6415
-2019-12-29,192,0.1042,0.1875,0.0833,neutral,neutral,True,0.6562
-2019-12-01,271,0.1624,0.0959,-0.0664,neutral,neutral,True,0.786
-2019-12-08,167,0.0599,0.1257,0.0659,neutral,neutral,True,0.7844
-2020-07-05,220,0.1091,0.1682,0.0591,happy,neutral,False,0.7455
-2020-11-22,253,0.1028,0.1581,0.0553,neutral,neutral,True,0.6798
-2020-01-19,467,0.0921,0.1456,0.0535,neutral,happy,False,0.743
-2020-05-03,273,0.0403,0.0916,0.0513,happy,happy,True,0.8095

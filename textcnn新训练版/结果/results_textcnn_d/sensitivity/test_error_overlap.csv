@@ -1,5 +1,0 @@
-﻿group,count,share
-both_correct,4944,0.618
-bert_only_correct,1310,0.16375
-textcnn_only_correct,444,0.0555
-both_wrong,1302,0.16275
